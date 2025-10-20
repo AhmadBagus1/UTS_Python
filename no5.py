@@ -1,0 +1,50 @@
+import os
+import csv
+import json
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(levelname)s: %(message)s'
+)
+
+def main():
+    """Membuat file presensi CSV, membaca datanya, lalu menyimpan ringkasan ke JSON."""
+    try:
+        logging.info("Program dimulai...")
+
+        os.makedirs("data", exist_ok=True)
+
+        with open("data/presensi.csv", "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["nim", "nama", "hadir_uts"])
+            writer.writerow(["230103124", "Bagus", 1])
+            writer.writerow(["230103125", "Angga", 0])
+            writer.writerow(["230103134", "Ridho", 1])
+            writer.writerow(["230103999", "Dhika", 1])
+
+        logging.info("File CSV berhasil dibuat.")
+
+        with open("data/presensi.csv", "r") as f:
+            reader = csv.DictReader(f)
+            data = list(reader)
+            total = len(data)
+            hadir = sum(int(row["hadir_uts"]) for row in data)
+            persentase = (hadir / total) * 100
+
+        ringkasan = {
+            "total_mahasiswa": total,
+            "hadir": hadir,
+            "persentase": round(persentase, 2)
+        }
+
+        with open("data/ringkasan.json", "w") as f:
+            json.dump(ringkasan, f, indent=4)
+
+        logging.info("Ringkasan berhasil disimpan ke data/ringkasan.json")
+
+    except Exception as e:
+        logging.error(f"Terjadi kesalahan: {e}")
+
+if __name__ == "__main__":
+    main()
